@@ -1,0 +1,95 @@
+# =============================================================================
+# B1500A Test Suite Configuration
+# =============================================================================
+# Edit this file to match your hardware setup and test parameters.
+
+instruments:
+  prober:
+    address: "GPIB1::28::INSTR"
+    timeout_ms: 60000
+    delay_after_move_s: 1.0
+
+  b1500a:
+    address: "USB0::0x0957::0x0001::0001::0::INSTR"
+    timeout_ms: 5000
+    sweep_timeout_ms: 30000
+
+  channels:
+    force: 2       # SMU slot that sweeps voltage
+    sense: 3       # SMU slot held at 0 V (ground return)
+    cmu: 6         # CMU slot for CV measurements
+
+# Grid geometry — define the chip layout
+# Devices are addressed as (row, col) starting from (0, 0) at top-left.
+grid:
+  rows: 10
+  cols: 10
+  pitch_x_um: 500    # horizontal spacing between devices (microns)
+  pitch_y_um: 500    # vertical spacing between devices (microns)
+
+# Output paths
+output:
+  data_dir: "./data"
+  csv_enabled: true
+  plot_enabled: true
+  plot_dir: "./data/plots"
+
+# Web dashboard
+web:
+  host: "0.0.0.0"
+  port: 5000
+
+# Logging
+logging:
+  level: "DEBUG"
+  file: "./data/test_suite.log"
+
+# =============================================================================
+# Test parameters
+# =============================================================================
+
+tests:
+  # Phase 1: Chip Scan — quick contact check to find working devices
+  chip_scan:
+    enabled: true
+    sweep_start_v: 0.0
+    sweep_stop_v: 0.05
+    sweep_steps: 25
+    compliance_a: 0.01
+    contact_threshold_a: 1.0e-6   # minimum current to count as "connected"
+
+  # Phase 2: Id-Vg (Transfer Characteristic)
+  id_vg:
+    enabled: true
+    vg_start: -2.0
+    vg_stop: 2.0
+    vg_steps: 101
+    vd_values: [0.05, 0.5, 1.0]   # drain voltages to sweep at
+    compliance_a: 0.01
+    gate_channel: 2
+    drain_channel: 3
+
+  # Phase 3: Id Recovery (stress-measure cycle)
+  id_recovery:
+    enabled: true
+    stress_voltage_v: 3.0
+    stress_duration_s: 10.0
+    recovery_vg_start: -1.0
+    recovery_vg_stop: 1.0
+    recovery_vg_steps: 51
+    vd_bias_v: 0.05
+    compliance_a: 0.01
+    num_cycles: 5
+    delay_between_cycles_s: 2.0
+    gate_channel: 2
+    drain_channel: 3
+
+  # Phase 4: CV (Capacitance-Voltage)
+  cv:
+    enabled: true
+    dc_bias_start_v: -2.0
+    dc_bias_stop_v: 2.0
+    dc_bias_steps: 101
+    ac_frequency_hz: 100000       # 100 kHz
+    ac_amplitude_v: 0.03          # 30 mV oscillation level
+    cmu_channel: 6
