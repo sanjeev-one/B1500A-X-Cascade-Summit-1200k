@@ -1,0 +1,36 @@
+spec: "1.0"
+devices:
+  device_b1500:
+    eom:
+      USB INSTR:
+        q: "\n"
+        r: "\n"
+    dialogues:
+      - q: "*RST"
+      - q: "CN 2,3"
+      - q: "FMT 1,1"
+      - q: "MM 2,2,3"
+      - q: "WV 2,1,0,0.0,0.05,25,0.01"
+      - q: "DV 3,0,0,0.01"
+      - q: "ERRX?"
+        r: '+0,"No Error."'
+      - q: "XE"
+      - q: "CL"
+
+  device_prober:
+    eom:
+      GPIB INSTR:
+        q: "\n"
+        r: "\n"
+    dialogues:
+      - q: "*cls"
+      - q: ":mov:rel 2 500 0 0"
+      - q: ":mov:rel 2 0 -500 0"
+      - q: ":mov:rel 2 -500 0 0"
+      - q: ":mov:rel 2 0 500 0"
+
+resources:
+  USB0::0x0957::0x0001::0001::0::INSTR:
+    device: device_b1500
+  GPIB1::28::INSTR:
+    device: device_prober
