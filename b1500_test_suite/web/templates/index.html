@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1500A Test Suite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>B1500A Test Suite</h1>
+            <span class="subtitle">Keysight B1500A + Cascade Summit 1200K</span>
+        </div>
+        <div class="header-right">
+            <span id="connection-status" class="status-dot disconnected"></span>
+            <span id="connection-text">Disconnected</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Control Panel -->
+        <section class="panel control-panel">
+            <h2>Control</h2>
+            <div class="control-buttons">
+                <button id="btn-demo" class="btn btn-primary">Run Demo</button>
+                <button id="btn-start" class="btn btn-success">Run Tests</button>
+            </div>
+            <div class="phase-indicator">
+                <div class="phase-label">Phase</div>
+                <div id="current-phase" class="phase-value">Idle</div>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <div id="progress-text" class="progress-text">Ready</div>
+            <div id="elapsed-time" class="elapsed-time"></div>
+        </section>
+
+        <!-- Test Flow -->
+        <section class="panel flow-panel">
+            <h2>Test Flow</h2>
+            <div class="flow-steps">
+                <div class="flow-step" id="flow-chip-scan" data-phase="chip_scan">
+                    <div class="flow-number">1</div>
+                    <div class="flow-info">
+                        <div class="flow-name">Chip Scan</div>
+                        <div class="flow-desc">Contact check all devices</div>
+                    </div>
+                </div>
+                <div class="flow-arrow">&darr;</div>
+                <div class="flow-step" id="flow-id-vg" data-phase="id_vg">
+                    <div class="flow-number">2</div>
+                    <div class="flow-info">
+                        <div class="flow-name">Id-Vg</div>
+                        <div class="flow-desc">Transfer characteristics</div>
+                    </div>
+                </div>
+                <div class="flow-arrow">&darr;</div>
+                <div class="flow-step" id="flow-id-recovery" data-phase="id_recovery">
+                    <div class="flow-number">3</div>
+                    <div class="flow-info">
+                        <div class="flow-name">Id Recovery</div>
+                        <div class="flow-desc">Stress-measure cycles</div>
+                    </div>
+                </div>
+                <div class="flow-arrow">&darr;</div>
+                <div class="flow-step" id="flow-cv" data-phase="cv">
+                    <div class="flow-number">4</div>
+                    <div class="flow-info">
+                        <div class="flow-name">CV</div>
+                        <div class="flow-desc">Capacitance-voltage</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chip Grid Map -->
+        <section class="panel grid-panel">
+            <h2>Chip Grid <span id="grid-stats" class="stats-badge"></span></h2>
+            <div id="chip-grid" class="chip-grid"></div>
+            <div class="grid-legend">
+                <span class="legend-item"><span class="legend-dot untested"></span> Untested</span>
+                <span class="legend-item"><span class="legend-dot working"></span> Working</span>
+                <span class="legend-item"><span class="legend-dot failed"></span> Failed</span>
+                <span class="legend-item"><span class="legend-dot active"></span> Active</span>
+            </div>
+        </section>
+
+        <!-- Live Charts -->
+        <section class="panel chart-panel">
+            <h2>Live Measurements</h2>
+            <div class="chart-tabs">
+                <button class="tab-btn active" data-tab="iv-chart">IV / Id-Vg</button>
+                <button class="tab-btn" data-tab="recovery-chart">Recovery</button>
+                <button class="tab-btn" data-tab="cv-chart">CV</button>
+            </div>
+            <div class="chart-container" id="iv-chart-container">
+                <canvas id="iv-chart"></canvas>
+            </div>
+            <div class="chart-container hidden" id="recovery-chart-container">
+                <canvas id="recovery-chart"></canvas>
+            </div>
+            <div class="chart-container hidden" id="cv-chart-container">
+                <canvas id="cv-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Log Panel -->
+        <section class="panel log-panel">
+            <h2>Event Log <button id="btn-clear-log" class="btn btn-sm">Clear</button></h2>
+            <div id="log-container" class="log-container"></div>
+        </section>
+    </main>
+
+    <script>
+        const CONFIG = {{ config | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
